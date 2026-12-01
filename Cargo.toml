@@ -5,3 +5,8 @@ edition = "2024"
 publish = ["artifactory"]
 
 [dependencies]
+criterion = "0.8.2"
+
+[[bench]]
+name = "benchmarks"
+harness = false
