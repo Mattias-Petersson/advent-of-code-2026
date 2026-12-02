@@ -5,14 +5,10 @@ use std::{
 };
 
 pub fn exercise() {
-    let input = input_to_instructions().unwrap();
-    let mut start = 'r';
-    let mut total: u16 = 0;
-    for c in input {
-        total += traverse(start, c);
-        start = c;
-    }
-    println!("Total distance day 2 is {}", total);
+    let mut input = input_to_instructions().unwrap();
+    maximize_input_distance(&mut input);
+    let distance = calculate_distance(&input);
+    println!("Total distance day 2 is {}", distance);
 
 
 }
@@ -25,14 +21,28 @@ fn input_to_instructions() -> Result<Vec<char>, Box<dyn Error>> {
     Ok(line.chars().collect())
 }
 
+fn maximize_input_distance(input: &mut [char]) {
+    input.sort_by_key(|c| std::cmp::Reverse(position(*c)));
+}
+
+fn calculate_distance(input: &[char]) -> u16{
+    let mut total = 0;
+    let mut start = 'r';
+    for c in input {
+        total += traverse(start, *c);
+        start = *c;
+    }
+    total
+}
+
 fn position(c: char) -> u16 {
     match c {
-        'r' => 0,
         'o' => 1,
         'y' => 2,
         'g' => 3,
         'b' => 4,
         'v' => 5,
+        'r' => 6,
         _ => unimplemented!(),
     }
 }
@@ -64,13 +74,25 @@ mod tests {
 
     #[test]
     fn test_program() {
-        let mut start = 'r';
+        
         let input_vec = ['v', 'v', 'v', 'v', 'v', 'v'];
-        let mut total = 0;
-        for c in input_vec {
-            total += traverse(start, c);
-            start = c;
-        }
+        let total = calculate_distance(&input_vec);
         assert_eq!(total, 35);
+    }
+
+    #[test]
+    fn test_maximize_distance() {
+        let mut input_vec: Vec<char> = vec!['v', 'r', 'v', 'b', 'v', 'g'];
+        maximize_input_distance(&mut input_vec);
+        let total = calculate_distance(&input_vec);
+        assert_eq!(total, 33);
+    }
+
+    #[test]
+    fn test_complete_program() {
+        let mut input_vec: Vec<char> = vec!['g', 'r', 'o', 'o', 'v', 'y', 'y', 'o', 'y', 'o'];
+        maximize_input_distance(&mut input_vec);
+        let total = calculate_distance(&input_vec);
+        assert_eq!(total, 55);
     }
 }
