@@ -1,5 +1,4 @@
 use std::{
-    collections::HashMap,
     error::Error,
     fs::File,
     io::{BufRead, BufReader},
@@ -26,18 +25,27 @@ fn input_to_instructions() -> Result<Vec<char>, Box<dyn Error>> {
     Ok(line.chars().collect())
 }
 
+fn position(c: char) -> u16 {
+    match c {
+        'r' => 0,
+        'o' => 1,
+        'y' => 2,
+        'g' => 3,
+        'b' => 4,
+        'v' => 5,
+        _ => unimplemented!(),
+    }
+}
+
 fn traverse(start: char, end: char) -> u16 {
     let element_count = 6;
 
     if start == end {
         return element_count;
     }
-    let positions_values: HashMap<char, u16> = HashMap::from([
-        ('r', 0), ('o', 1), ('y', 2), ('g', 3), ('b', 4), ('v', 5)
-    ]);
 
-    let start = positions_values.get(&start).unwrap();
-    let end = positions_values.get(&end).unwrap();
+    let start = position(start);
+    let end = position(end);
 
     (end + element_count - start) % element_count
 }
