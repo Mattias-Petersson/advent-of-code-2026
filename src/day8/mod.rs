@@ -1,34 +1,36 @@
 pub fn exercise() {
-    let init_seed = "qkftmdcw";
-    let password_start = 1485;
+    let seed = "qkftmdcw";
+    let start_pos = 1485 + 100000000000000;
     let length = 16;
-    let new_seed = extend_seed(init_seed, password_start + length);
 
-    let password = generate_password(&new_seed, password_start, length);
-
-    println!("{}", password)
+    let password = generate_password(seed, start_pos, length);
+    println!("{}", password);
 }
 
-fn extend_seed(seed_init: &str, required_len: usize) -> String {
-    let mut extended = seed_init.to_string();
-    let mut n: usize = 0;
-    let mut n_letters = 1;
-    loop {
-        if extended.len() >= required_len {
-            break;
-        }
+fn pq(pos: usize, len_seed: usize) -> usize {
+    // Pq formula multiplied by four to get integers
+    (8 * (pos - len_seed) + 1).isqrt().div_ceil(2)
+}
 
-        let new_str: String = extended[n..n + n_letters].chars().rev().collect();
-        extended.push_str(&new_str);
-        n += 1;
-        n_letters += 1;
+fn part_two(seed: &[u8], pos: usize) -> u8 {
+    let seed_len = seed.len();
+    if pos < seed_len {
+        return seed[pos];
     }
-
-    extended
+    // Triangular sum, x * (x -1) / 2 for block idx, solve using PQ and get block_idx = x
+    let block_idx = pq(pos, seed_len);
+    // Starts is the length of the seed (not counted) +
+    let starts = seed_len + block_idx * (block_idx - 1) / 2;
+    let offset = pos - starts;
+    part_two(seed, 2 * (block_idx - 1) - offset)
 }
 
 fn generate_password(seed: &str, start: usize, length: usize) -> String {
-    seed[start - 1..start + length - 1].to_string()
+    let real_start = start - 1;
+    let seed_bytes = seed.as_bytes();
+    (real_start..real_start + length)
+        .map(|pos| part_two(seed_bytes, pos) as char)
+        .collect()
 }
 
 #[cfg(test)]
@@ -36,21 +38,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_extend_seed() {
-        let initial_seed = "abcde";
+    fn test_part_one() {
+        let seed = "abcde";
 
-        let req_len = 60 + 8;
-        let extended = extend_seed(initial_seed, req_len);
-        assert_eq!(
-            extended,
-            "abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc"
-        );
-    }
+        let start_pos = 60;
+        let length = 8;
 
-    #[test]
-    fn test_generate_password() {
-        let seed = "abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc";
-        let password = generate_password(seed, 60, 8);
+        let password = generate_password(seed, start_pos, length);
         assert_eq!(password, "dceacbed");
     }
 }
